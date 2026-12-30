@@ -15,8 +15,8 @@ android {
         applicationId = "com.nitigeeta.app"
         minSdk = 31
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     // Release signing comes from the environment, so no key is ever stored in the repository
