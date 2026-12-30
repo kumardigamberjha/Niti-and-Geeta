@@ -1483,7 +1483,10 @@
     }
   }
 
+  // Returns false if a newer render of the same canvas started while the photo was loading
   async function renderBackdropToCanvas(canvas, bg, w, h) {
+    const renderId = (canvas.renderId || 0) + 1;
+    canvas.renderId = renderId;
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext('2d');
@@ -1492,6 +1495,7 @@
       ctx.fillRect(0, 0, w, h);
       try {
         const img = await loadImage(bg.src);
+        if (canvas.renderId !== renderId) return false;
         const imgRatio = img.width / img.height;
         const canvasRatio = w / h;
         let drawW, drawH, offsetX, offsetY;
@@ -1508,11 +1512,13 @@
         }
         ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
       } catch (e) {
+        if (canvas.renderId !== renderId) return false;
         drawProceduralArt(ctx, w, h, PROCEDURAL_BACKDROPS[0]);
       }
     } else {
       drawProceduralArt(ctx, w, h, bg);
     }
+    return canvas.renderId === renderId;
   }
 
   function updateStageBackdrop() {
@@ -1810,7 +1816,7 @@
     if (!screenSpec) document.getElementById('studioResolutionLabel').textContent = spec.label;
     document.getElementById('studioBgName').textContent = bg.name;
 
-    await renderBackdropToCanvas(canvas, bg, spec.w, spec.h);
+    if (!await renderBackdropToCanvas(canvas, bg, spec.w, spec.h)) return;
     const ctx = canvas.getContext('2d');
 
     // Atmospheric vignette & darkness overlay
