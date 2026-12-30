@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niti &amp; Geeta: 500+ Offline Daily Wisdom &amp; 100 Wallpapers</title>
+<style>
+  :root {
+    --bg-deep: #0b0d12;
+    --surface: rgba(16, 19, 27, 0.76);
+    --surface-solid: #141822;
+    --border: rgba(255, 255, 255, 0.12);
+    --border-gold: rgba(226, 180, 92, 0.45);
+    --text: #f5f2eb;
+    --text-muted: rgba(245, 242, 235, 0.74);
+    --text-soft: rgba(245, 242, 235, 0.54);
+    --gold: #e4b55b;
+    --gold-strong: #f2ca78;
+    --radius-lg: 20px;
+    --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, Cambria, "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+    --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Full-bleed atmospheric backdrop */
+  .stage-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: #090b10;
+  }
+
+  #stageBgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: opacity 0.4s ease;
+  }
+
+  .stage-bg-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at center, rgba(10, 12, 18, 0.28) 0%, rgba(8, 10, 15, 0.74) 100%),
+      linear-gradient(180deg, rgba(8, 10, 15, 0.58) 0%, rgba(8, 10, 15, 0.22) 45%, rgba(8, 10, 15, 0.82) 100%);
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Topbar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 15px 24px;
+    background: linear-gradient(180deg, rgba(9, 11, 16, 0.78) 0%, rgba(9, 11, 16, 0) 100%);
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(228, 181, 91, 0.26), rgba(217, 119, 54, 0.16));
+    border: 1px solid var(--border-gold);
+    display: grid;
+    place-items: center;
+    color: var(--gold-strong);
+    flex-shrink: 0;
+  }
+
+  .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+  .brand-title { font-family: var(--font-serif); font-size: 1.08rem; font-weight: 700; letter-spacing: 0.02em; }
+  .brand-sub { font-size: 0.68rem; letter-spacing: 0.11em; text-transform: uppercase; color: var(--gold); }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 18, 26, 0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+
+  .nav-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--font-sans);
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 8px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background 0.2s ease, color 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active {
+    background: rgba(228, 181, 91, 0.2);
+    color: var(--gold-strong);
+    box-shadow: inset 0 0 0 1px rgba(228, 181, 91, 0.38);
+  }
+
+  .offline-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(15, 18, 26, 0.56);
+    border: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  .offline-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #5bd694;
+    box-shadow: 0 0 8px rgba(91, 214, 148, 0.65);
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 24px 28px;
+  }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* ================= TODAY VIEW ================= */
+  .today-layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-top: 4px;
+  }
+
+  .top-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(14, 17, 25, 0.58);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-muted);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .pill-btn:hover { border-color: rgba(255, 255, 255, 0.28); color: var(--text); }
+  .pill-btn.active {
+    background: rgba(228, 181, 91, 0.2);
+    border-color: var(--border-gold);
+    color: var(--gold-strong);
+  }
+
+  .quote-hero {
+    max-width: 820px;
+    width: 100%;
+    text-align: center;
+    padding: 36px 32px;
+    border-radius: 26px;
+    background: rgba(12, 15, 22, 0.44);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: var(--shadow-lg);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .quote-hero.fading { opacity: 0; transform: translateY(6px); }
+
+  .day-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(228, 181, 91, 0.14);
+    border: 1px solid rgba(228, 181, 91, 0.32);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-strong);
+    margin-bottom: 16px;
+  }
+
+  .quote-meta-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .quote-meta-top .sep { opacity: 0.45; }
+
+  .quote-text {
+    font-family: var(--font-serif);
+    font-size: clamp(1.42rem, 3.05vw, 2.3rem);
+    line-height: 1.44;
+    font-weight: 500;
+    color: #fffdf8;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+    margin-bottom: 20px;
+  }
+
+  .quote-citation {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84rem;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    padding-top: 14px;
+    border-top: 1px solid rgba(228, 181, 91, 0.24);
+  }
+
+  .quote-actions {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(20, 24, 34, 0.78);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-family: var(--font-sans);
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn:hover { background: rgba(34, 40, 56, 0.92); border-color: rgba(255, 255, 255, 0.25); }
+  .btn:active { transform: scale(0.98); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #e4b55b, #cf8a3a);
+    color: #15110a;
+    border-color: transparent;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(217, 138, 58, 0.32);
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #f0c670, #dc9844);
+    border-color: transparent;
+  }
+
+  .btn-fav.saved {
+    color: #ff7b89;
+    border-color: rgba(255, 123, 137, 0.45);
+    background: rgba(255, 123, 137, 0.14);
+  }
+
+  /* Bottom scene dock */
+  .scene-dock {
+    width: 100%;
+    max-width: 820px;
+    background: rgba(12, 15, 22, 0.68);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .scene-dock-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .scene-dock-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-soft);
+  }
+
+  .scene-dock-name {
+    font-size: 0.84rem;
+    color: var(--gold-strong);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .scene-dock-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-sm {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    border-radius: 10px;
+  }
+
+  /* ================= LIBRARY VIEW ================= */
+  .panel-surface {
+    background: rgba(14, 17, 25, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .library-title { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 600; }
+
+  .library-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 210px;
+    background: rgba(8, 10, 16, 0.74);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--gold); }
+
+  .theme-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+
+  .quote-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+  }
+
+  .quote-card {
+    background: rgba(22, 27, 39, 0.76);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 13px;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+
+  .quote-card:hover { border-color: rgba(228, 181, 91, 0.42); transform: translateY(-2px); }
+
+  .quote-card-tags {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.71rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  .quote-card-body {
+    font-family: var(--font-serif);
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text);
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .quote-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .quote-card-source { font-size: 0.75rem; color: var(--text-soft); }
+  .card-icon-actions { display: flex; gap: 6px; }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(12, 15, 22, 0.65);
+    color: var(--text-muted);
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:hover { color: var(--gold-strong); border-color: var(--border-gold); }
+  .icon-btn.saved { color: #ff7b89; border-color: rgba(255, 123, 137, 0.45); }
+
+  .load-more-wrap {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  /* ================= WALLPAPER STUDIO VIEW ================= */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+    gap: 22px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .studio-grid { grid-template-columns: 1fr; }
+  }
+
+  .studio-preview-card {
+    background: rgba(12, 15, 22, 0.84);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .canvas-frame {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 320px;
+    background: rgba(6, 8, 12, 0.72);
+    border-radius: 14px;
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  #wallpaperCanvas {
+    max-width: 100%;
+    max-height: 520px;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+    display: block;
+  }
+
+  .preview-meta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .studio-controls {
+    background: rgba(14, 17, 25, 0.86);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .control-group { display: flex; flex-direction: column; gap: 8px; }
+  .control-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .control-value { color: var(--gold-strong); font-variant-numeric: tabular-nums; }
+
+  .seg-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .seg-row.two-col { grid-template-columns: repeat(2, 1fr); }
+
+  .seg-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: rgba(8, 10, 16, 0.65);
+    color: var(--text-muted);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+
+  .seg-btn:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.25); }
+  .seg-btn.active {
+    background: rgba(228, 181, 91, 0.2);
+    border-color: var(--border-gold);
+    color: var(--gold-strong);
+    font-weight: 600;
+  }
+
+  input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: rgba(8, 10, 16, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.84rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .toggle-row input { width: 17px; height: 17px; accent-color: var(--gold); cursor: pointer; }
+
+  /* ================= MODALS ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(5, 7, 12, 0.8);
+    backdrop-filter: blur(8px);
+    display: none;
+    place-items: center;
+    padding: 18px;
+  }
+  .modal-backdrop.open { display: grid; }
+
+  .modal-box {
+    width: 100%;
+    max-width: 500px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #151924;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-box.wide {
+    max-width: 900px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .modal-title { font-family: var(--font-serif); font-size: 1.28rem; font-weight: 600; }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    grid-auto-rows: max-content; /* stop rows collapsing inside max-height */
+    gap: 10px;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .gallery-item {
+    position: relative;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    background: #0d1018;
+    cursor: pointer;
+    padding: 0;
+    aspect-ratio: 16 / 10;
+    transition: transform 0.15s ease, border-color 0.18s ease;
+  }
+
+  .gallery-item:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.35); }
+  .gallery-item.active { border-color: var(--gold-strong); box-shadow: 0 0 0 2px rgba(228, 181, 91, 0.3); }
+
+  .gallery-item canvas, .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gallery-item-label {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 4px 6px;
+    font-size: 0.67rem;
+    color: #fff;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.85));
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .field-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 5px; display: block; }
+
+  .text-area, .text-input, .select-input {
+    width: 100%;
+    background: #0d1018;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-family: var(--font-sans);
+    font-size: 0.88rem;
+    outline: none;
+  }
+  .text-area:focus, .text-input:focus, .select-input:focus { border-color: var(--gold); }
+
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    z-index: 60;
+    background: rgba(20, 25, 36, 0.96);
+    border: 1px solid var(--border-gold);
+    color: var(--gold-strong);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 20px; color: var(--text-muted); }
+  .hidden-input { display: none; }
+
+  @media (max-width: 640px) {
+    .topbar { padding: 12px 14px; }
+    .view { padding: 8px 14px 24px; }
+    .quote-hero { padding: 24px 18px; }
+    .offline-pill { display: none; }
+    .nav-tab { padding: 7px 11px; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage-backdrop" aria-hidden="true">
+  <canvas id="stageBgCanvas"></canvas>
+  <div class="stage-bg-overlay"></div>
+</div>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Niti &amp; Geeta</span>
+        <span class="brand-sub" id="brandSubCount">502 Quotes • 100 Backdrops</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Main navigation">
+      <button type="button" class="nav-tab active" data-view="today">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+        Today
+      </button>
+      <button type="button" class="nav-tab" data-view="library">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        Library
+      </button>
+      <button type="button" class="nav-tab" data-view="studio">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+        Wallpaper Studio
+      </button>
+    </nav>
+
+    <div class="offline-pill" title="Works 100% offline with zero internet or AI calls">
+      <span class="offline-dot"></span>
+      100% Offline
+    </div>
+  </header>
+
+  <!-- VIEW 1: TODAY -->
+  <main id="view-today" class="view active">
+    <div class="today-layout">
+      <div class="top-filter-row" id="stageSourceFilter" role="group" aria-label="Filter by source">
+        <button type="button" class="pill-btn active" data-source="All">All Wisdom</button>
+        <button type="button" class="pill-btn" data-source="Bhagavad Gita">Bhagavad Gita</button>
+        <button type="button" class="pill-btn" data-source="Chanakya Niti">Chanakya Niti</button>
+        <button type="button" class="pill-btn" data-source="Arthashastra">Arthashastra</button>
+      </div>
+
+      <section class="quote-hero" id="quoteHero" aria-live="polite">
+        <div class="day-badge" id="heroDayBadge">Daily Wisdom</div>
+        <div class="quote-meta-top">
+          <span id="heroSource">Bhagavad Gita</span>
+          <span class="sep">•</span>
+          <span id="heroTheme">Action</span>
+        </div>
+        <blockquote class="quote-text" id="heroQuote"></blockquote>
+        <div class="quote-citation" id="heroCitation"></div>
+
+        <div class="quote-actions">
+          <button type="button" class="btn" id="btnNextQuote" title="Shortcut: Space or Right Arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+            New Quote
+          </button>
+          <button type="button" class="btn" id="btnTodayDaily" title="Return to today's scheduled daily quote">
+            Today's Pick
+          </button>
+          <button type="button" class="btn btn-fav" id="btnFavQuote">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            <span id="btnFavLabel">Save</span>
+          </button>
+          <button type="button" class="btn" id="btnCopyQuote">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            Copy
+          </button>
+          <button type="button" class="btn btn-primary" id="btnOpenStudio">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            Make Wallpaper
+          </button>
+        </div>
+      </section>
+
+      <div class="scene-dock">
+        <div class="scene-dock-info">
+          <span class="scene-dock-label">Backdrop</span>
+          <span class="scene-dock-name" id="activeBgName">Himalayan Light (1/100)</span>
+        </div>
+        <div class="scene-dock-actions">
+          <button type="button" class="btn btn-sm" id="btnRandomBg">Next Backdrop</button>
+          <button type="button" class="btn btn-sm" id="btnOpenBgGallery">Browse All 100</button>
+          <button type="button" class="btn btn-sm" id="btnStageUploadBg">+ My Photos</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: LIBRARY -->
+  <section id="view-library" class="view">
+    <div class="panel-surface">
+      <div class="library-header">
+        <div>
+          <h1 class="library-title">Wisdom Library</h1>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:4px;" id="libraryCountLabel"></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" id="btnImportQuotes">Import .TXT / .JSON</button>
+          <button type="button" class="btn btn-primary" id="btnOpenAddModal">+ Add Quote</button>
+        </div>
+      </div>
+
+      <div class="library-controls">
+        <input type="search" id="librarySearch" class="search-input" placeholder="Search 500+ quotes, chapters, sutras, or themes...">
+        <button type="button" class="pill-btn" id="btnSavedOnly">Saved Only</button>
+      </div>
+
+      <div class="theme-chips" id="themeChips"></div>
+      <div class="quote-grid" id="quoteGrid"></div>
+      <div class="load-more-wrap" id="loadMoreWrap" style="display:none;">
+        <button type="button" class="btn" id="btnLoadMore">Load More Quotes</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: WALLPAPER STUDIO -->
+  <section id="view-studio" class="view">
+    <div class="studio-grid">
+      <div class="studio-preview-card">
+        <div class="canvas-frame">
+          <canvas id="wallpaperCanvas"></canvas>
+        </div>
+        <div class="preview-meta">
+          <span id="studioResolutionLabel">Phone Wallpaper • 1080 × 1920 PNG</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" id="btnStudioShuffleQuote">Change Quote</button>
+            <button type="button" class="btn" id="btnSetWallpaper" style="display:none;">Set as Wallpaper</button>
+            <button type="button" class="btn btn-primary" id="btnDownloadWallpaper">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Download PNG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="studio-controls">
+        <div class="control-group">
+          <div class="control-label"><span>Wallpaper Size</span></div>
+          <div class="seg-row" id="aspectSeg">
+            <button type="button" class="seg-btn active" data-aspect="phone">Phone 9:16</button>
+            <button type="button" class="seg-btn" data-aspect="desktop">Desktop 16:9</button>
+            <button type="button" class="seg-btn" data-aspect="square">Square 1:1</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Background (100 Built-In)</span>
+            <span class="control-value" id="studioBgName">Himalayan Light</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btnStudioBrowseBg" style="flex:1; justify-content:center;">Browse 100 Backdrops</button>
+            <button type="button" class="btn btn-sm" id="btnStudioRandomBg">Shuffle</button>
+            <button type="button" class="btn btn-sm" id="btnStudioUploadBg">Upload</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Backdrop Darkness</span>
+            <span class="control-value" id="valOverlay">50%</span>
+          </div>
+          <input type="range" id="rangeOverlay" min="15" max="85" value="50">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Typography</span></div>
+          <div class="seg-row" id="fontSeg">
+            <button type="button" class="seg-btn active" data-font="serif">Editorial</button>
+            <button type="button" class="seg-btn" data-font="sans">Modern</button>
+            <button type="button" class="seg-btn" data-font="classic">Classic</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Text Size</span>
+            <span class="control-value" id="valFontSize">100%</span>
+          </div>
+          <input type="range" id="rangeFontSize" min="75" max="135" value="100">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label"><span>Alignment &amp; Frame</span></div>
+          <div class="seg-row two-col" id="alignSeg" style="margin-bottom:6px;">
+            <button type="button" class="seg-btn active" data-align="center">Centered</button>
+            <button type="button" class="seg-btn" data-align="left">Left Aligned</button>
+          </div>
+          <div class="seg-row" id="frameSeg">
+            <button type="button" class="seg-btn" data-frame="none">No Frame</button>
+            <button type="button" class="seg-btn active" data-frame="hairline">Gold Border</button>
+            <button type="button" class="seg-btn" data-frame="corners">Corners</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="toggle-row">
+            <span>Show Source Citation</span>
+            <input type="checkbox" id="chkShowCitation" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Show Theme Heading</span>
+            <input type="checkbox" id="chkShowTheme" checked>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 100 Backdrops Gallery Modal -->
+<div class="modal-backdrop" id="bgGalleryModal" role="dialog" aria-modal="true" aria-labelledby="bgGalleryTitle">
+  <div class="modal-box wide">
+    <div class="modal-header">
+      <h2 class="modal-title" id="bgGalleryTitle">100 Offline Motivational Backdrops</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseBgGallery">Close</button>
+    </div>
+    <div class="theme-chips" id="bgCategoryChips" style="margin-bottom:4px;"></div>
+    <div class="gallery-grid" id="bgGalleryGrid"></div>
+  </div>
+</div>
+
+<!-- Add Custom Quote Modal -->
+<div class="modal-backdrop" id="addQuoteModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div class="modal-box">
+    <h2 class="modal-title" id="addModalTitle">Add Personal Quote</h2>
+    <div>
+      <label class="field-label" for="inputQuoteText">Quote</label>
+      <textarea id="inputQuoteText" class="text-area" rows="3" placeholder="Enter a verse, sutra, or personal reminder..."></textarea>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <div>
+        <label class="field-label" for="inputQuoteSource">Source</label>
+        <select id="inputQuoteSource" class="select-input">
+          <option value="Bhagavad Gita">Bhagavad Gita</option>
+          <option value="Chanakya Niti">Chanakya Niti</option>
+          <option value="Arthashastra">Arthashastra</option>
+          <option value="Personal Note">Personal Note</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="inputQuoteTheme">Theme</label>
+        <select id="inputQuoteTheme" class="select-input">
+          <option value="Action">Action</option>
+          <option value="Discipline">Discipline</option>
+          <option value="Strategy">Strategy</option>
+          <option value="Mind Control">Mind Control</option>
+          <option value="Courage">Courage</option>
+          <option value="Leadership">Leadership</option>
+          <option value="Wisdom">Wisdom</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <label class="field-label" for="inputQuoteRef">Reference (optional)</label>
+      <input type="text" id="inputQuoteRef" class="text-input" placeholder="e.g., Gita 2.47 or Chanakya Niti 2.13">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="btnCancelAdd">Cancel</button>
+      <button type="button" class="btn btn-primary" id="btnSaveCustomQuote">Save Quote</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="bgFileInput" class="hidden-input" accept="image/*" multiple>
+<input type="file" id="quoteFileInput" class="hidden-input" accept=".txt,.json">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Filled in at build time from quotes.json. Ids are stored in users' favorites, so never reuse or renumber them.
+  const BUILTIN_QUOTES = /*__QUOTES__*/[].map(q => ({ ...q, paraphrase: true }));
+
+  // Built-in quotes are paraphrases, so they are not shown as direct quotations
+  function displayText(q) { return q.paraphrase ? q.text : `“${q.text}”`; }
+  function displayRef(q) { return q.paraphrase ? `Inspired by ${q.ref}` : q.ref; }
+
+  // ================= 100 BUILT-IN OFFLINE BACKDROPS =================
+  // 10 openly licensed photos (see CREDITS.md) + 90 procedural artworks
+  // Filled in at build time from backdrops.json and photos/. Images are inlined as data URIs
+  // because separate file:// images would taint the canvas and block wallpaper export.
+  const PHOTO_BACKDROPS = /*__PHOTOS__*/[].map(b => ({ ...b, category: 'Photos', type: 'photo' }));
+
+  const PALETTES = [
+    ['Annapurna Gold',   '#111626', '#2c3652', '#d99a4e', '#0d1018'],
+    ['Kailash Indigo',   '#0b1021', '#1b2c4f', '#89a8d8', '#080b14'],
+    ['Varanasi Dusk',    '#1c1226', '#4a2545', '#e59a54', '#120a14'],
+    ['Saffron Sunrise',  '#241214', '#6d2e24', '#f2b866', '#160b0c'],
+    ['Emerald Mist',     '#091817', '#173d36', '#7ec4a8', '#071110'],
+    ['Obsidian Amber',   '#0c0d12', '#1d202b', '#e4b55b', '#07080c'],
+    ['Monsoon Slate',    '#101820', '#273a4a', '#9ab4c7', '#0a1016'],
+    ['Crimson Valor',    '#1a0b12', '#4f1826', '#e07a5f', '#11060b'],
+    ['Royal Sapphire',   '#091224', '#162d59', '#d4af63', '#060c18'],
+    ['Sandstone Twilight','#1c1512', '#4b362b', '#e3b278', '#120d0b']
+  ];
+
+  const ART_FAMILIES = [
+    { key: 'mountains', label: 'Mountains' },
+    { key: 'cosmos',    label: 'Cosmos' },
+    { key: 'mandala',   label: 'Mandala' },
+    { key: 'waters',    label: 'Waters' },
+    { key: 'temples',   label: 'Temples' },
+    { key: 'dunes',     label: 'Dunes' },
+    { key: 'forest',    label: 'Forest' },
+    { key: 'sunbeams',  label: 'Sunbeams' },
+    { key: 'minimal',   label: 'Minimal' }
+  ];
+
+  const PROCEDURAL_BACKDROPS = [];
+  let bgCounter = 11;
+  ART_FAMILIES.forEach((fam, fIdx) => {
+    PALETTES.forEach((pal, pIdx) => {
+      const num = String(bgCounter++).padStart(2, '0');
+      PROCEDURAL_BACKDROPS.push({
+        id: 'bg-' + num,
+        name: `${pal[0]} ${fam.label}`,
+        category: fam.label,
+        type: 'art',
+        family: fam.key,
+        palette: pal.slice(1),
+        seed: (fIdx + 1) * 137 + (pIdx + 1) * 31
+      });
+    });
+  });
+
+  // Total built-in = 10 photos + 90 procedural artworks = 100 backdrops
+  const BUILTIN_BACKDROPS = [...PHOTO_BACKDROPS, ...PROCEDURAL_BACKDROPS];
+
+  // Safe localStorage wrapper
+  const store = {
+    get(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    },
+    set(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+  };
+
+  const state = {
+    activeView: 'today',
+    sourceFilter: 'All',
+    librarySearch: '',
+    libraryTheme: 'All',
+    libraryLimit: 40,
+    savedOnly: false,
+    favorites: new Set(store.get('ng_favorites_v2', [])),
+    customQuotes: store.get('ng_custom_quotes_v2', []),
+    customBackdrops: [],
+    seenIds: new Set(),
+    currentQuoteId: null,
+    currentBgId: 'bg-01',
+    bgGalleryCategory: 'All',
+    isDailyPick: true,
+    studio: {
+      aspect: 'phone',
+      overlay: 50,
+      font: 'serif',
+      fontSize: 100,
+      align: 'center',
+      frame: 'hairline',
+      showCitation: true,
+      showTheme: true
+    }
+  };
+
+  const ASPECTS = {
+    phone:   { w: 1080, h: 1920, label: 'Phone Wallpaper • 1080 × 1920 PNG' },
+    desktop: { w: 1920, h: 1080, label: 'Desktop Wallpaper • 1920 × 1080 PNG' },
+    square:  { w: 1080, h: 1080, label: 'Square Post • 1080 × 1080 PNG' }
+  };
+
+  const imageCache = {};
+
+  function getAllQuotes() {
+    return [...state.customQuotes, ...BUILTIN_QUOTES];
+  }
+
+  function getAllBackdrops() {
+    return [...state.customBackdrops, ...BUILTIN_BACKDROPS];
+  }
+
+  function getFilteredStageQuotes() {
+    const all = getAllQuotes();
+    if (state.sourceFilter === 'All') return all;
+    return all.filter(q => q.source === state.sourceFilter);
+  }
+
+  function getCurrentQuote() {
+    const all = getAllQuotes();
+    return all.find(q => q.id === state.currentQuoteId) || all[0];
+  }
+
+  function getCurrentBackdrop() {
+    const all = getAllBackdrops();
+    return all.find(b => b.id === state.currentBgId) || all[0];
+  }
+
+  // Deterministic daily index (unique quote + unique backdrop every single day for 500+ days)
+  function getDayNumber() {
+    const now = new Date();
+    const utcDay = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    return Math.abs(utcDay);
+  }
+
+  function loadDailyPick() {
+    const allQ = getAllQuotes();
+    const allB = getAllBackdrops();
+    const dayNum = getDayNumber();
+    const qIdx = (dayNum * 131 + 17) % allQ.length;
+    const bIdx = (dayNum * 29 + 3) % allB.length;
+    state.currentQuoteId = allQ[qIdx].id;
+    state.currentBgId = allB[bIdx].id;
+    state.seenIds.add(state.currentQuoteId);
+    state.isDailyPick = true;
+    renderToday();
+  }
+
+  function pickNextQuote(animate = true) {
+    const pool = getFilteredStageQuotes();
+    if (!pool.length) return;
+    let unseen = pool.filter(q => !state.seenIds.has(q.id));
+    if (!unseen.length) {
+      state.seenIds.clear();
+      unseen = pool.filter(q => q.id !== state.currentQuoteId);
+      if (!unseen.length) unseen = pool;
+    }
+    const chosen = unseen[Math.floor(Math.random() * unseen.length)];
+    state.currentQuoteId = chosen.id;
+    state.seenIds.add(chosen.id);
+    state.isDailyPick = false;
+
+    // Also rotate to a fresh backdrop on shuffle
+    const allB = getAllBackdrops();
+    const nextBg = allB[Math.floor(Math.random() * allB.length)];
+    state.currentBgId = nextBg.id;
+
+    if (animate && state.activeView === 'today') {
+      const hero = document.getElementById('quoteHero');
+      hero.classList.add('fading');
+      setTimeout(() => {
+        renderToday();
+        hero.classList.remove('fading');
+      }, 200);
+    } else {
+      renderToday();
+      if (state.activeView === 'studio') renderWallpaperCanvas();
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  // ================= PROCEDURAL ARTWORK & PHOTO RENDERER =================
+  function seededRandom(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return function() {
+      s = (s * 16807) % 2147483647;
+      return (s - 1) / 2147483646;
+    };
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      if (imageCache[src] && imageCache[src].complete) {
+        resolve(imageCache[src]);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => { imageCache[src] = img; resolve(img); };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  function drawProceduralArt(ctx, w, h, bg) {
+    const [cTop, cMid, cAccent, cDark] = bg.palette;
+    const rng = seededRandom(bg.seed);
+
+    // Base atmospheric sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, cTop);
+    sky.addColorStop(0.55, cMid);
+    sky.addColorStop(1, cDark);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft ambient glow
+    const gx = w * (0.25 + rng() * 0.5);
+    const gy = h * (0.22 + rng() * 0.35);
+    const rad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(w, h) * 0.65);
+    rad.addColorStop(0, cAccent + '55');
+    rad.addColorStop(0.45, cAccent + '18');
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, w, h);
+
+    const fam = bg.family;
+
+    if (fam === 'mountains') {
+      // Subtle sun/moon disc
+      ctx.fillStyle = cAccent + 'cc';
+      ctx.beginPath();
+      ctx.arc(gx, gy, Math.min(w, h) * (0.045 + rng() * 0.03), 0, Math.PI * 2);
+      ctx.fill();
+      // 4 layered mountain ridges
+      for (let layer = 0; layer < 4; layer++) {
+        const baseY = h * (0.54 + layer * 0.11);
+        const amp = h * (0.14 - layer * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        const steps = 18;
+        for (let i = 0; i <= steps; i++) {
+          const x = (w / steps) * i;
+          const n = Math.sin(i * 0.7 + layer * 2.1 + bg.seed) * 0.55 + Math.cos(i * 1.4 - layer) * 0.45;
+          const y = baseY - Math.abs(n) * amp - rng() * amp * 0.18;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fillStyle = layer === 3 ? cDark : (layer === 0 ? cMid + 'cc' : cDark + (layer === 1 ? '99' : 'cc'));
+        ctx.fill();
+      }
+    } else if (fam === 'cosmos') {
+      // Starfield
+      const starCount = Math.min(260, Math.floor((w * h) / 4500) + 70);
+      for (let i = 0; i < starCount; i++) {
+        const x = rng() * w;
+        const y = rng() * h * 0.85;
+        const r = 0.6 + rng() * 1.8;
+        ctx.fillStyle = `rgba(255, 250, 240, ${(0.25 + rng() * 0.7).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Diagonal nebula band
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.45);
+      ctx.rotate(-0.45 + rng() * 0.5);
+      const neb = ctx.createLinearGradient(-w, 0, w, 0);
+      neb.addColorStop(0, 'rgba(0,0,0,0)');
+      neb.addColorStop(0.5, cAccent + '38');
+      neb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = neb;
+      ctx.fillRect(-w, -h * 0.14, w * 2, h * 0.28);
+      ctx.restore();
+      // Quiet dark horizon ridge
+      ctx.fillStyle = cDark;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let i = 0; i <= 14; i++) {
+        ctx.lineTo((w / 14) * i, h * (0.84 + Math.sin(i + bg.seed) * 0.03));
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+    } else if (fam === 'mandala') {
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      const maxR = Math.min(w, h) * 0.46;
+      const petals = 12 + (bg.seed % 3) * 4;
+      ctx.strokeStyle = cAccent + '38';
+      ctx.lineWidth = Math.max(1.2, Math.min(w, h) * 0.002);
+      for (let ring = 1; ring <= 5; ring++) {
+        const r = (maxR / 5) * ring;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+        for (let p = 0; p < petals; p++) {
+          const ang = (Math.PI * 2 / petals) * p + ring * 0.15;
+          ctx.beginPath();
+          ctx.arc(Math.cos(ang) * r * 0.85, Math.sin(ang) * r * 0.85, r * 0.22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    } else if (fam === 'waters') {
+      const horizonY = h * 0.56;
+      // Glowing sun on horizon
+      ctx.fillStyle = cAccent + 'dd';
+      ctx.beginPath();
+      ctx.arc(w * 0.5, horizonY - Math.min(w, h) * 0.03, Math.min(w, h) * 0.075, 0, Math.PI * 2);
+      ctx.fill();
+      // Water plane
+      const wat = ctx.createLinearGradient(0, horizonY, 0, h);
+      wat.addColorStop(0, cMid);
+      wat.addColorStop(1, cDark);
+      ctx.fillStyle = wat;
+      ctx.fillRect(0, horizonY, w, h - horizonY);
+      // Shimmer reflections
+      for (let i = 0; i < 38; i++) {
+        const ry = horizonY + 8 + Math.pow(rng(), 1.5) * (h - horizonY - 12);
+        const rw = (0.04 + (1 - (ry - horizonY) / (h - horizonY)) * 0.22) * w;
+        ctx.fillStyle = cAccent + '44';
+        ctx.fillRect(w * 0.5 - rw / 2 + (rng() - 0.5) * w * 0.06, ry, rw, Math.max(1.5, h * 0.003));
+      }
+    } else if (fam === 'temples') {
+      // Twilight moon glow
+      ctx.fillStyle = cAccent + 'bb';
+      ctx.beginPath();
+      ctx.arc(w * 0.72, h * 0.26, Math.min(w, h) * 0.055, 0, Math.PI * 2);
+      ctx.fill();
+      // River reflection strip
+      ctx.fillStyle = cDark;
+      ctx.fillRect(0, h * 0.76, w, h * 0.24);
+      // Temple spires silhouette
+      ctx.fillStyle = '#07090f';
+      const base = h * 0.76;
+      ctx.fillRect(0, base - h * 0.04, w, h * 0.05);
+      const spires = [0.22, 0.34, 0.44];
+      spires.forEach((sx, idx) => {
+        const sh = h * (idx === 1 ? 0.26 : 0.17);
+        const sw = w * (idx === 1 ? 0.09 : 0.06);
+        ctx.beginPath();
+        ctx.moveTo(w * sx - sw / 2, base);
+        ctx.quadraticCurveTo(w * sx - sw * 0.25, base - sh * 0.7, w * sx, base - sh);
+        ctx.quadraticCurveTo(w * sx + sw * 0.25, base - sh * 0.7, w * sx + sw / 2, base);
+        ctx.closePath();
+        ctx.fill();
+      });
+      // Warm diya glows along ghat
+      for (let i = 0; i < 14; i++) {
+        const dx = w * (0.12 + i * 0.058);
+        const dy = base - h * 0.015;
+        const dg = ctx.createRadialGradient(dx, dy, 0, dx, dy, Math.min(w, h) * 0.03);
+        dg.addColorStop(0, '#ffdf91cc');
+        dg.addColorStop(1, 'rgba(255,200,90,0)');
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(dx, dy, Math.min(w, h) * 0.03, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (fam === 'dunes') {
+      for (let layer = 0; layer < 4; layer++) {
+        const y0 = h * (0.48 + layer * 0.13);
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, y0);
+        ctx.bezierCurveTo(
+          w * 0.32, y0 - h * (0.09 - layer * 0.015),
+          w * 0.65, y0 + h * (0.08 - layer * 0.01),
+          w, y0 - h * 0.03
+        );
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        const dg = ctx.createLinearGradient(0, y0 - h * 0.08, 0, h);
+        dg.addColorStop(0, layer % 2 === 0 ? cAccent + '55' : cMid);
+        dg.addColorStop(1, cDark);
+        ctx.fillStyle = dg;
+        ctx.fill();
+      }
+    } else if (fam === 'forest') {
+      // Layered misty pine silhouettes
+      for (let layer = 0; layer < 3; layer++) {
+        const baseY = h * (0.72 + layer * 0.1);
+        ctx.fillStyle = layer === 2 ? cDark : cDark + (layer === 0 ? '88' : 'bb');
+        ctx.fillRect(0, baseY, w, h - baseY);
+        const trees = 18 + layer * 6;
+        for (let t = 0; t < trees; t++) {
+          const tx = (w / trees) * t + rng() * (w / trees);
+          const th = h * (0.12 + rng() * 0.14);
+          const tw = th * 0.28;
+          ctx.beginPath();
+          ctx.moveTo(tx, baseY - th);
+          ctx.lineTo(tx - tw, baseY + 6);
+          ctx.lineTo(tx + tw, baseY + 6);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    } else if (fam === 'sunbeams') {
+      ctx.save();
+      const ox = w * (0.2 + rng() * 0.6);
+      const oy = -h * 0.05;
+      for (let b = 0; b < 7; b++) {
+        const ang = 0.25 + b * 0.18 + (rng() - 0.5) * 0.05;
+        const spread = 0.05 + rng() * 0.04;
+        const len = Math.max(w, h) * 1.4;
+        const bgGrad = ctx.createLinearGradient(ox, oy, ox + Math.cos(ang) * len, oy + Math.sin(ang) * len);
+        bgGrad.addColorStop(0, cAccent + '33');
+        bgGrad.addColorStop(0.7, cAccent + '08');
+        bgGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = bgGrad;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(ox + Math.cos(ang - spread) * len, oy + Math.sin(ang - spread) * len);
+        ctx.lineTo(ox + Math.cos(ang + spread) * len, oy + Math.sin(ang + spread) * len);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else {
+      // Minimal architectural arcs
+      ctx.strokeStyle = cAccent + '30';
+      ctx.lineWidth = Math.max(1.5, Math.min(w, h) * 0.0025);
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.arc(w * (0.15 + i * 0.25), h * (0.2 + (i % 2) * 0.6), Math.min(w, h) * (0.25 + i * 0.08), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+  }
+
+  async function renderBackdropToCanvas(canvas, bg, w, h) {
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (bg.type === 'photo') {
+      ctx.fillStyle = '#0a0c12';
+      ctx.fillRect(0, 0, w, h);
+      try {
+        const img = await loadImage(bg.src);
+        const imgRatio = img.width / img.height;
+        const canvasRatio = w / h;
+        let drawW, drawH, offsetX, offsetY;
+        if (imgRatio > canvasRatio) {
+          drawH = h;
+          drawW = h * imgRatio;
+          offsetX = (w - drawW) / 2;
+          offsetY = 0;
+        } else {
+          drawW = w;
+          drawH = w / imgRatio;
+          offsetX = 0;
+          offsetY = (h - drawH) / 2;
+        }
+        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+      } catch (e) {
+        drawProceduralArt(ctx, w, h, PROCEDURAL_BACKDROPS[0]);
+      }
+    } else {
+      drawProceduralArt(ctx, w, h, bg);
+    }
+  }
+
+  function updateStageBackdrop() {
+    const canvas = document.getElementById('stageBgCanvas');
+    const bg = getCurrentBackdrop();
+    const w = Math.max(800, Math.min(1600, window.innerWidth || 1280));
+    const h = Math.max(500, Math.min(1000, window.innerHeight || 800));
+    renderBackdropToCanvas(canvas, bg, w, h);
+
+    const allB = getAllBackdrops();
+    const idx = allB.findIndex(b => b.id === bg.id) + 1;
+    document.getElementById('activeBgName').textContent = `${bg.name} (${idx}/${allB.length})`;
+    document.getElementById('studioBgName').textContent = bg.name;
+  }
+
+  // ================= TODAY VIEW =================
+  function renderToday() {
+    const q = getCurrentQuote();
+    const allQ = getAllQuotes();
+    const allB = getAllBackdrops();
+    document.getElementById('brandSubCount').textContent = `${allQ.length} Quotes • ${allB.length} Backdrops`;
+
+    const qIdx = allQ.findIndex(x => x.id === q.id) + 1;
+    document.getElementById('heroDayBadge').textContent = state.isDailyPick
+      ? `Today's Wisdom • #${qIdx} of ${allQ.length}`
+      : `Quote #${qIdx} of ${allQ.length}`;
+    document.getElementById('heroSource').textContent = q.source;
+    document.getElementById('heroTheme').textContent = q.theme;
+    document.getElementById('heroQuote').textContent = displayText(q);
+    document.getElementById('heroCitation').textContent = displayRef(q);
+
+    const isFav = state.favorites.has(q.id);
+    const favBtn = document.getElementById('btnFavQuote');
+    favBtn.classList.toggle('saved', isFav);
+    document.getElementById('btnFavLabel').textContent = isFav ? 'Saved' : 'Save';
+    const favSvg = favBtn.querySelector('svg');
+    if (favSvg) favSvg.setAttribute('fill', isFav ? 'currentColor' : 'none');
+
+    updateStageBackdrop();
+  }
+
+  function toggleFavorite(id) {
+    if (state.favorites.has(id)) {
+      state.favorites.delete(id);
+      showToast('Removed from Saved');
+    } else {
+      state.favorites.add(id);
+      showToast('Saved to Favorites');
+    }
+    store.set('ng_favorites_v2', Array.from(state.favorites));
+    renderToday();
+    if (state.activeView === 'library') renderLibrary();
+  }
+
+  function copyCurrentQuote() {
+    const q = getCurrentQuote();
+    const formatted = `${displayText(q)} (${displayRef(q)})`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(formatted).then(() => showToast('Quote copied')).catch(() => fallbackCopy(formatted));
+    } else {
+      fallbackCopy(formatted);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('Quote copied'); } catch (e) { showToast('Copy unavailable'); }
+    document.body.removeChild(ta);
+  }
+
+  function switchView(viewName) {
+    state.activeView = viewName;
+    document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.toggle('active', btn.dataset.view === viewName));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewName));
+    if (viewName === 'library') renderLibrary();
+    if (viewName === 'studio') renderWallpaperCanvas();
+  }
+
+  // ================= LIBRARY VIEW =================
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function renderThemeChips() {
+    const all = getAllQuotes();
+    const themes = ['All', ...Array.from(new Set(all.map(q => q.theme)))];
+    const container = document.getElementById('themeChips');
+    container.innerHTML = '';
+    themes.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (state.libraryTheme === t ? ' active' : '');
+      btn.textContent = t;
+      btn.addEventListener('click', () => {
+        state.libraryTheme = t;
+        state.libraryLimit = 40;
+        renderThemeChips();
+        renderLibrary();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderLibrary() {
+    const all = getAllQuotes();
+    const qLower = state.librarySearch.trim().toLowerCase();
+    const filtered = all.filter(item => {
+      if (state.savedOnly && !state.favorites.has(item.id)) return false;
+      if (state.libraryTheme !== 'All' && item.theme !== state.libraryTheme) return false;
+      if (qLower) {
+        const hay = `${item.text} ${item.source} ${item.ref} ${item.theme}`.toLowerCase();
+        if (!hay.includes(qLower)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById('libraryCountLabel').textContent =
+      `Showing ${Math.min(state.libraryLimit, filtered.length)} of ${filtered.length} matching quotes (${all.length} total) • ${state.favorites.size} saved`;
+
+    const grid = document.getElementById('quoteGrid');
+    grid.innerHTML = '';
+    if (!filtered.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      empty.textContent = state.savedOnly
+        ? 'No saved quotes yet. Tap Save on any quote to bookmark it here.'
+        : 'No quotes match your filter.';
+      grid.appendChild(empty);
+      document.getElementById('loadMoreWrap').style.display = 'none';
+      return;
+    }
+
+    const slice = filtered.slice(0, state.libraryLimit);
+    slice.forEach(item => {
+      const card = document.createElement('article');
+      card.className = 'quote-card';
+      const isFav = state.favorites.has(item.id);
+
+      card.innerHTML = `
+        <div>
+          <div class="quote-card-tags">
+            <span>${escapeHtml(item.source)}</span>
+            <span>${escapeHtml(item.theme)}</span>
+          </div>
+          <p class="quote-card-body" title="Click to open on stage">${escapeHtml(displayText(item))}</p>
+        </div>
+        <div class="quote-card-footer">
+          <span class="quote-card-source">${escapeHtml(displayRef(item))}</span>
+          <div class="card-icon-actions">
+            <button type="button" class="icon-btn ${isFav ? 'saved' : ''}" data-action="fav" title="${isFav ? 'Remove bookmark' : 'Save quote'}">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </button>
+            <button type="button" class="icon-btn" data-action="wallpaper" title="Make Wallpaper">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      card.querySelector('.quote-card-body').addEventListener('click', () => {
+        state.currentQuoteId = item.id;
+        state.isDailyPick = false;
+        renderToday();
+        switchView('today');
+      });
+      card.querySelector('[data-action="fav"]').addEventListener('click', () => toggleFavorite(item.id));
+      card.querySelector('[data-action="wallpaper"]').addEventListener('click', () => {
+        state.currentQuoteId = item.id;
+        state.isDailyPick = false;
+        renderToday();
+        switchView('studio');
+      });
+      grid.appendChild(card);
+    });
+
+    const remaining = filtered.length - slice.length;
+    const loadMoreWrap = document.getElementById('loadMoreWrap');
+    if (remaining > 0) {
+      loadMoreWrap.style.display = 'block';
+      document.getElementById('btnLoadMore').textContent = `Load More (${remaining} remaining)`;
+    } else {
+      loadMoreWrap.style.display = 'none';
+    }
+  }
+
+  // ================= 100 BACKDROPS GALLERY MODAL =================
+  function openBgGallery() {
+    const modal = document.getElementById('bgGalleryModal');
+    modal.classList.add('open');
+    renderBgCategoryChips();
+    renderBgGalleryGrid();
+  }
+
+  function renderBgCategoryChips() {
+    const allB = getAllBackdrops();
+    const cats = ['All', ...Array.from(new Set(allB.map(b => b.category)))];
+    const container = document.getElementById('bgCategoryChips');
+    container.innerHTML = '';
+    cats.forEach(c => {
+      const count = c === 'All' ? allB.length : allB.filter(b => b.category === c).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (state.bgGalleryCategory === c ? ' active' : '');
+      btn.textContent = `${c} (${count})`;
+      btn.addEventListener('click', () => {
+        state.bgGalleryCategory = c;
+        renderBgCategoryChips();
+        renderBgGalleryGrid();
+      });
+      container.appendChild(btn);
+    });
+  }
+
+  function renderBgGalleryGrid() {
+    const allB = getAllBackdrops();
+    const list = state.bgGalleryCategory === 'All'
+      ? allB
+      : allB.filter(b => b.category === state.bgGalleryCategory);
+
+    const grid = document.getElementById('bgGalleryGrid');
+    grid.innerHTML = '';
+    list.forEach(bg => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gallery-item' + (state.currentBgId === bg.id ? ' active' : '');
+      btn.title = bg.name;
+
+      if (bg.type === 'photo') {
+        const im = document.createElement('img');
+        im.src = bg.src;
+        im.alt = bg.name;
+        im.loading = 'lazy';
+        btn.appendChild(im);
+      } else {
+        const cv = document.createElement('canvas');
+        cv.width = 224;
+        cv.height = 140;
+        drawProceduralArt(cv.getContext('2d'), 224, 140, bg);
+        btn.appendChild(cv);
+      }
+
+      const lbl = document.createElement('span');
+      lbl.className = 'gallery-item-label';
+      lbl.textContent = bg.name;
+      btn.appendChild(lbl);
+
+      btn.addEventListener('click', () => {
+        state.currentBgId = bg.id;
+        updateStageBackdrop();
+        if (state.activeView === 'studio') renderWallpaperCanvas();
+        document.getElementById('bgGalleryModal').classList.remove('open');
+        showToast(`Backdrop: ${bg.name}`);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  // ================= WALLPAPER STUDIO RENDERER =================
+  function wrapLines(ctx, text, maxWidth) {
+    const words = text.split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (let i = 0; i < words.length; i++) {
+      const test = current ? current + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = words[i];
+      } else {
+        current = test;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  function getCanvasFontFamily(style) {
+    if (style === 'sans') return '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+    if (style === 'classic') return '"Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
+    return '"Iowan Old Style", Georgia, Cambria, "Times New Roman", serif';
+  }
+
+  // With screenSpec, draws the phone layout at that size onto the given canvas instead of the preview
+  async function renderWallpaperCanvas(target, screenSpec) {
+    const canvas = target || document.getElementById('wallpaperCanvas');
+    const aspect = screenSpec ? 'phone' : state.studio.aspect;
+    const spec = screenSpec || ASPECTS[aspect];
+    const q = getCurrentQuote();
+    const bg = getCurrentBackdrop();
+
+    if (!screenSpec) document.getElementById('studioResolutionLabel').textContent = spec.label;
+    document.getElementById('studioBgName').textContent = bg.name;
+
+    await renderBackdropToCanvas(canvas, bg, spec.w, spec.h);
+    const ctx = canvas.getContext('2d');
+
+    // Atmospheric vignette & darkness overlay
+    const alpha = state.studio.overlay / 100;
+    const radial = ctx.createRadialGradient(
+      spec.w * 0.5, spec.h * 0.48, Math.min(spec.w, spec.h) * 0.12,
+      spec.w * 0.5, spec.h * 0.5, Math.max(spec.w, spec.h) * 0.78
+    );
+    radial.addColorStop(0, `rgba(9, 11, 16, ${Math.max(0.12, alpha * 0.68)})`);
+    radial.addColorStop(1, `rgba(6, 8, 13, ${Math.min(0.94, alpha + 0.24)})`);
+    ctx.fillStyle = radial;
+    ctx.fillRect(0, 0, spec.w, spec.h);
+
+    // Optional gold frame
+    const pad = Math.round(Math.min(spec.w, spec.h) * 0.065);
+    if (state.studio.frame === 'hairline') {
+      ctx.strokeStyle = 'rgba(228, 181, 91, 0.45)';
+      ctx.lineWidth = Math.max(2, Math.round(spec.w * 0.002));
+      ctx.strokeRect(pad, pad, spec.w - pad * 2, spec.h - pad * 2);
+    } else if (state.studio.frame === 'corners') {
+      const len = Math.round(Math.min(spec.w, spec.h) * 0.06);
+      ctx.strokeStyle = 'rgba(228, 181, 91, 0.72)';
+      ctx.lineWidth = Math.max(3, Math.round(spec.w * 0.003));
+      const x1 = pad, y1 = pad, x2 = spec.w - pad, y2 = spec.h - pad;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1 + len); ctx.lineTo(x1, y1); ctx.lineTo(x1 + len, y1);
+      ctx.moveTo(x2 - len, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + len);
+      ctx.moveTo(x1, y2 - len); ctx.lineTo(x1, y2); ctx.lineTo(x1 + len, y2);
+      ctx.moveTo(x2 - len, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - len);
+      ctx.stroke();
+    }
+
+    // Typography
+    const isPhone = aspect === 'phone';
+    const scale = state.studio.fontSize / 100;
+    const baseQuoteSize = isPhone ? 56 : (aspect === 'desktop' ? 54 : 50);
+    const fontSize = Math.round(baseQuoteSize * scale);
+    const lineHeight = Math.round(fontSize * 1.44);
+    const maxTextWidth = spec.w - pad * (isPhone ? 3.2 : 4.2);
+    const family = getCanvasFontFamily(state.studio.font);
+    const weight = state.studio.font === 'sans' ? '500' : '400';
+
+    ctx.font = `${weight} ${fontSize}px ${family}`;
+    const quoteLines = wrapLines(ctx, displayText(q), maxTextWidth);
+    const quoteBlockHeight = quoteLines.length * lineHeight;
+
+    const themeHeight = state.studio.showTheme ? Math.round(fontSize * 1.35) : 0;
+    const citationHeight = state.studio.showCitation ? Math.round(fontSize * 1.6) : 0;
+    const totalHeight = themeHeight + quoteBlockHeight + citationHeight;
+
+    const centerY = isPhone ? spec.h * 0.51 : spec.h * 0.5;
+    let cursorY = centerY - totalHeight / 2;
+
+    const isCenter = state.studio.align === 'center';
+    const textX = isCenter ? spec.w / 2 : (spec.w - maxTextWidth) / 2;
+    ctx.textAlign = isCenter ? 'center' : 'left';
+    ctx.textBaseline = 'top';
+
+    if (state.studio.showTheme) {
+      const eyebrowSize = Math.max(20, Math.round(fontSize * 0.36));
+      ctx.font = `600 ${eyebrowSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+      ctx.fillStyle = '#f2ca78';
+      ctx.fillText(`${q.source.toUpperCase()}   •   ${q.theme.toUpperCase()}`, textX, cursorY);
+      cursorY += themeHeight;
+    }
+
+    ctx.font = `${weight} ${fontSize}px ${family}`;
+    ctx.fillStyle = '#fffdf8';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+    ctx.shadowBlur = 18;
+    ctx.shadowOffsetY = 4;
+
+    quoteLines.forEach(line => {
+      ctx.fillText(line, textX, cursorY);
+      cursorY += lineHeight;
+    });
+
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    if (state.studio.showCitation) {
+      cursorY += Math.round(fontSize * 0.35);
+      const lineW = Math.round(Math.min(spec.w, spec.h) * 0.11);
+      ctx.strokeStyle = 'rgba(228, 181, 91, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (isCenter) {
+        ctx.moveTo(spec.w / 2 - lineW / 2, cursorY);
+        ctx.lineTo(spec.w / 2 + lineW / 2, cursorY);
+      } else {
+        ctx.moveTo(textX, cursorY);
+        ctx.lineTo(textX + lineW, cursorY);
+      }
+      ctx.stroke();
+
+      cursorY += Math.round(fontSize * 0.42);
+      const citeSize = Math.max(22, Math.round(fontSize * 0.44));
+      ctx.font = `500 ${citeSize}px ${family}`;
+      ctx.fillStyle = '#e8be6c';
+      ctx.fillText(displayRef(q), textX, cursorY);
+    }
+  }
+
+  function downloadWallpaper() {
+    const canvas = document.getElementById('wallpaperCanvas');
+    const q = getCurrentQuote();
+    const filename = `niti-geeta-${q.id}-${state.studio.aspect}.png`;
+    try {
+      // Inside the Android app, hand the image to native code (it shows its own result message)
+      if (window.AndroidBridge) {
+        window.AndroidBridge.saveWallpaper(canvas.toDataURL('image/png'), filename);
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Saved ${filename}`);
+    } catch (e) {
+      showToast('Could not export image');
+    }
+  }
+
+  async function setAsWallpaper() {
+    try {
+      showToast('Setting wallpaper...');
+      // Match this phone's screen shape so the launcher does not crop the quote
+      const shortSide = Math.min(screen.width, screen.height);
+      const longSide = Math.max(screen.width, screen.height);
+      const canvas = document.createElement('canvas');
+      await renderWallpaperCanvas(canvas, { w: 1080, h: Math.round(1080 * longSide / shortSide) });
+      window.AndroidBridge.setAsWallpaper(canvas.toDataURL('image/png'));
+    } catch (e) {
+      showToast('Could not set wallpaper');
+    }
+  }
+
+  // Called by the Android back button. Returns true when the page handled it.
+  window.ngHandleBack = function() {
+    const open = document.querySelector('.modal-backdrop.open');
+    if (open) { open.classList.remove('open'); return true; }
+    if (state.activeView !== 'today') { switchView('today'); return true; }
+    return false;
+  };
+
+  function cycleRandomBackdrop() {
+    const allB = getAllBackdrops();
+    let pick = allB[Math.floor(Math.random() * allB.length)];
+    if (pick.id === state.currentBgId && allB.length > 1) {
+      pick = allB[(allB.indexOf(pick) + 1) % allB.length];
+    }
+    state.currentBgId = pick.id;
+    updateStageBackdrop();
+    if (state.activeView === 'studio') renderWallpaperCanvas();
+  }
+
+  // ================= EVENTS =================
+  function bindEvents() {
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll('#stageSourceFilter .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sourceFilter = btn.dataset.source;
+        document.querySelectorAll('#stageSourceFilter .pill-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const pool = getFilteredStageQuotes();
+        if (!pool.some(q => q.id === state.currentQuoteId)) pickNextQuote(true);
+      });
+    });
+
+    document.getElementById('btnNextQuote').addEventListener('click', () => pickNextQuote(true));
+    document.getElementById('btnTodayDaily').addEventListener('click', () => {
+      loadDailyPick();
+      showToast("Showing today's daily wisdom");
+    });
+    document.getElementById('btnFavQuote').addEventListener('click', () => toggleFavorite(getCurrentQuote().id));
+    document.getElementById('btnCopyQuote').addEventListener('click', copyCurrentQuote);
+    document.getElementById('btnOpenStudio').addEventListener('click', () => switchView('studio'));
+
+    document.getElementById('btnRandomBg').addEventListener('click', cycleRandomBackdrop);
+    document.getElementById('btnStudioRandomBg').addEventListener('click', cycleRandomBackdrop);
+    document.getElementById('btnOpenBgGallery').addEventListener('click', openBgGallery);
+    document.getElementById('btnStudioBrowseBg').addEventListener('click', openBgGallery);
+    document.getElementById('btnCloseBgGallery').addEventListener('click', () => {
+      document.getElementById('bgGalleryModal').classList.remove('open');
+    });
+    document.getElementById('bgGalleryModal').addEventListener('click', (e) => {
+      if (e.target.id === 'bgGalleryModal') e.currentTarget.classList.remove('open');
+    });
+
+    // Multi-photo local upload (100% offline)
+    const fileInput = document.getElementById('bgFileInput');
+    document.getElementById('btnStageUploadBg').addEventListener('click', () => fileInput.click());
+    document.getElementById('btnStudioUploadBg').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      let loaded = 0;
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const id = 'user-bg-' + Date.now() + '-' + idx;
+          const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 26) || 'My Photo';
+          state.customBackdrops.unshift({
+            id,
+            name: cleanName,
+            category: 'My Photos',
+            type: 'photo',
+            src: reader.result
+          });
+          loaded++;
+          if (loaded === files.length) {
+            state.currentBgId = state.customBackdrops[0].id;
+            updateStageBackdrop();
+            if (state.activeView === 'studio') renderWallpaperCanvas();
+            showToast(`Added ${files.length} local photo${files.length > 1 ? 's' : ''}`);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      fileInput.value = '';
+    });
+
+    // Bulk quote import (.txt or .json)
+    const quoteFileInput = document.getElementById('quoteFileInput');
+    document.getElementById('btnImportQuotes').addEventListener('click', () => quoteFileInput.click());
+    quoteFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        const added = [];
+        try {
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) {
+              parsed.forEach((row, i) => {
+                if (typeof row === 'string' && row.trim()) {
+                  added.push({ id: 'imp-' + Date.now() + '-' + i, text: row.trim(), source: 'Personal Note', ref: file.name, theme: 'Wisdom' });
+                } else if (row && row.text) {
+                  added.push({ id: 'imp-' + Date.now() + '-' + i, text: String(row.text).trim(), source: String(row.source || 'Personal Note'), ref: String(row.ref || file.name), theme: String(row.theme || 'Wisdom') });
+                }
+              });
+            }
+          } else {
+            text.split(/\r?\n/).forEach((line, i) => {
+              const cleaned = line.trim();
+              if (cleaned.length >= 12) {
+                added.push({ id: 'imp-' + Date.now() + '-' + i, text: cleaned, source: 'Personal Note', ref: file.name, theme: 'Wisdom' });
+              }
+            });
+          }
+        } catch (err) {
+          showToast('Could not parse file');
+          return;
+        }
+        if (added.length) {
+          state.customQuotes = [...added, ...state.customQuotes];
+          store.set('ng_custom_quotes_v2', state.customQuotes);
+          renderThemeChips();
+          renderLibrary();
+          renderToday();
+          showToast(`Imported ${added.length} quotes offline`);
+        } else {
+          showToast('No quotes found in file');
+        }
+      };
+      reader.readAsText(file);
+      quoteFileInput.value = '';
+    });
+
+    // Library controls
+    document.getElementById('librarySearch').addEventListener('input', (e) => {
+      state.librarySearch = e.target.value;
+      state.libraryLimit = 40;
+      renderLibrary();
+    });
+    document.getElementById('btnSavedOnly').addEventListener('click', (e) => {
+      state.savedOnly = !state.savedOnly;
+      state.libraryLimit = 40;
+      e.currentTarget.classList.toggle('active', state.savedOnly);
+      renderLibrary();
+    });
+    document.getElementById('btnLoadMore').addEventListener('click', () => {
+      state.libraryLimit += 40;
+      renderLibrary();
+    });
+
+    // Add quote modal
+    const modal = document.getElementById('addQuoteModal');
+    document.getElementById('btnOpenAddModal').addEventListener('click', () => {
+      modal.classList.add('open');
+      document.getElementById('inputQuoteText').focus();
+    });
+    document.getElementById('btnCancelAdd').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('btnSaveCustomQuote').addEventListener('click', () => {
+      const text = document.getElementById('inputQuoteText').value.trim();
+      if (!text) { showToast('Please enter a quote first'); return; }
+      const source = document.getElementById('inputQuoteSource').value;
+      const theme = document.getElementById('inputQuoteTheme').value;
+      const ref = document.getElementById('inputQuoteRef').value.trim() || source;
+      const newQuote = { id: 'custom-' + Date.now(), text, source, ref, theme };
+      state.customQuotes.unshift(newQuote);
+      store.set('ng_custom_quotes_v2', state.customQuotes);
+      state.currentQuoteId = newQuote.id;
+      state.isDailyPick = false;
+      document.getElementById('inputQuoteText').value = '';
+      document.getElementById('inputQuoteRef').value = '';
+      modal.classList.remove('open');
+      renderThemeChips();
+      renderLibrary();
+      renderToday();
+      showToast('Quote added to offline library');
+    });
+
+    // Studio controls
+    document.querySelectorAll('#aspectSeg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.studio.aspect = btn.dataset.aspect;
+        document.querySelectorAll('#aspectSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderWallpaperCanvas();
+      });
+    });
+    document.getElementById('rangeOverlay').addEventListener('input', (e) => {
+      state.studio.overlay = Number(e.target.value);
+      document.getElementById('valOverlay').textContent = `${state.studio.overlay}%`;
+      renderWallpaperCanvas();
+    });
+    document.querySelectorAll('#fontSeg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.studio.font = btn.dataset.font;
+        document.querySelectorAll('#fontSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderWallpaperCanvas();
+      });
+    });
+    document.getElementById('rangeFontSize').addEventListener('input', (e) => {
+      state.studio.fontSize = Number(e.target.value);
+      document.getElementById('valFontSize').textContent = `${state.studio.fontSize}%`;
+      renderWallpaperCanvas();
+    });
+    document.querySelectorAll('#alignSeg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.studio.align = btn.dataset.align;
+        document.querySelectorAll('#alignSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderWallpaperCanvas();
+      });
+    });
+    document.querySelectorAll('#frameSeg .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.studio.frame = btn.dataset.frame;
+        document.querySelectorAll('#frameSeg .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderWallpaperCanvas();
+      });
+    });
+    document.getElementById('chkShowCitation').addEventListener('change', (e) => {
+      state.studio.showCitation = e.target.checked;
+      renderWallpaperCanvas();
+    });
+    document.getElementById('chkShowTheme').addEventListener('change', (e) => {
+      state.studio.showTheme = e.target.checked;
+      renderWallpaperCanvas();
+    });
+    document.getElementById('btnStudioShuffleQuote').addEventListener('click', () => {
+      pickNextQuote(false);
+      renderWallpaperCanvas();
+    });
+    document.getElementById('btnDownloadWallpaper').addEventListener('click', downloadWallpaper);
+    if (window.AndroidBridge) {
+      const setBtn = document.getElementById('btnSetWallpaper');
+      setBtn.style.display = '';
+      setBtn.addEventListener('click', setAsWallpaper);
+    }
+
+    window.addEventListener('resize', () => {
+      clearTimeout(window._ngResize);
+      window._ngResize = setTimeout(updateStageBackdrop, 160);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (state.activeView !== 'today') return;
+      if (document.querySelector('.modal-backdrop.open')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space' || e.code === 'ArrowRight') {
+        e.preventDefault();
+        pickNextQuote(true);
+      }
+    });
+  }
+
+  bindEvents();
+  renderThemeChips();
+  loadDailyPick();
+  renderLibrary();
+})();
+</script>
+</body>
+</html>
