@@ -1,0 +1,12 @@
+[
+  {"id": "bg-01", "name": "Himalayan Light", "file": "himalayan-light.jpg"},
+  {"id": "bg-02", "name": "Kodandarama Temple", "file": "kodandarama-temple.jpg"},
+  {"id": "bg-03", "name": "Midnight Cosmos", "file": "midnight-cosmos.jpg"},
+  {"id": "bg-04", "name": "Banyan Grove", "file": "banyan-grove.jpg"},
+  {"id": "bg-05", "name": "Lotus Bloom", "file": "lotus-bloom.jpg"},
+  {"id": "bg-06", "name": "Sunset Clouds", "file": "sunset-clouds.jpg"},
+  {"id": "bg-07", "name": "Ocean Sunrise", "file": "ocean-sunrise.jpg"},
+  {"id": "bg-08", "name": "Quiet Dunes", "file": "quiet-dunes.jpg"},
+  {"id": "bg-09", "name": "Forest Waterfall", "file": "forest-waterfall.jpg"},
+  {"id": "bg-10", "name": "Lamp Flame", "file": "lamp-flame.jpg"}
+]
